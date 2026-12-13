@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="星光圣诞 · 100% 纯原创极光粒子圣诞树、夜空烟花、许愿星灯、盲盒好运签、3D 动态贺卡与一键海报生成。">
+  <title>星光圣诞 · Starlight Xmas</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="stage" aria-label="极光粒子圣诞树互动舞台，拖动旋转，轻点夜空绽放烟花，点击星灯与树下礼物盒解锁彩蛋"></canvas>
+
+  <header class="topbar">
+    <div class="brand-pill" aria-live="polite">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>星光圣诞</span>
+      <span aria-hidden="true">·</span>
+      <span id="countdown-text" class="countdown-text">计算倒计时…</span>
+    </div>
+    <div class="top-controls">
+      <button id="replay-btn" class="chip">重播</button>
+      <button id="music-btn" class="chip" aria-pressed="false" title="播放或暂停八音盒，树灯随节拍律动">音乐</button>
+      <button id="song-btn" class="chip" title="切换八音盒曲目">铃儿响叮当</button>
+      <button id="clean-btn" class="chip">清屏</button>
+    </div>
+  </header>
+
+  <div id="stage-caption" class="stage-caption" aria-live="polite"></div>
+
+  <section id="hero" class="hero">
+    <h1 id="hero-title">星光圣诞 · 冬日来信</h1>
+    <p id="hero-sub">点夜空放烟花 · 戳树上星灯读心愿 · 点树下礼物盒抽盲盒签</p>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="hint" class="hint">拖动旋转极光圣诞树 · 轻点夜空放烟花 · 戳树下礼物盒拆盲盒</div>
+
+  <nav class="dock" aria-label="主互动栏">
+    <button id="open-card-btn" class="primary">拆贺卡</button>
+    <button id="wish-btn">挂心愿</button>
+    <button id="gift-box-btn">拆盲盒</button>
+    <button id="theme-btn">换极光</button>
+    <button id="poster-btn">做海报</button>
+    <button id="edit-btn">定制分享</button>
+  </nav>
+
+  <button id="clean-exit" class="clean-exit">退出清屏</button>
+
+  <!-- 1) 3D Wax-Seal Envelope & Centered Flip Greeting Card -->
+  <div id="card-modal" class="modal" role="dialog" aria-modal="true" aria-label="冬日圣诞贺卡">
+    <div class="card-modal-inner">
+      <div id="envelope-wrap" class="envelope-wrap" tabindex="0" role="button" aria-label="点击火漆拆开信封">
+        <div class="envelope-flap"></div>
+        <div class="wax-seal" aria-hidden="true">❄</div>
+        <div id="envelope-label" class="envelope-label">轻点雪花火漆 · 拆开冬日来信</div>
+      </div>
+
+      <div id="card-flip-stage" class="card-flip-stage">
+        <div id="card-3d" class="card-3d">
+          <div class="card-face card-front">
+            <canvas id="card-cover-canvas"></canvas>
+            <div class="card-front-caption">
+              <h3 id="card-cover-title">星光圣诞 · 冬日来信</h3>
+              <span>轻点翻开贺卡阅读信件</span>
+            </div>
+          </div>
+          <div class="card-face card-back">
+            <div>
+              <p id="letter-to" class="letter-to">致亲爱的你：</p>
+              <h2 id="letter-title" class="letter-title">星光圣诞 · 冬日来信</h2>
+            </div>
+            <p id="letter-body" class="letter-body"></p>
+            <div class="letter-footer">
+              <span id="letter-sender">—— 星光邮差</span>
+              <time id="letter-date">2026.12.25</time>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <button id="card-flip-btn" class="btn-gold">翻开贺卡</button>
+        <button id="card-close-btn" class="btn-ghost">去看圣诞树</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2) Wish Star Lantern Modal -->
+  <div id="wish-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="wish-modal-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="wish-modal-title">✨ 挂一盏许愿星灯</h2>
+        <button class="close-btn" data-close="wish-modal">关闭</button>
+      </div>
+      <label class="field">写下你的圣诞愿望（会变成树上可点击的发光星灯，并随分享链接一起传递）
+        <textarea id="in-wish-text" rows="3" maxlength="80" placeholder="例如：愿家人平安顺遂，今年顺风顺水！"></textarea>
+      </label>
+      <label class="field">署名（选填）
+        <input id="in-wish-author" maxlength="16" placeholder="匿名心愿">
+      </label>
+      <div class="actions-row">
+        <button id="submit-wish-btn" class="btn-gold">放飞挂上树梢</button>
+        <button id="firework-btn" class="btn-ghost">先放一波烟花</button>
+      </div>
+      <div id="wish-list" class="wish-list" aria-label="树上的心愿星灯列表"></div>
+    </div>
+  </div>
+
+  <!-- 3) Christmas Blind-Box Fortune Slip Modal -->
+  <div id="fortune-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="fortune-title">
+    <div class="fortune-card">
+      <span id="fortune-rank" class="fortune-rank">SSR 极光限定</span>
+      <h2 id="fortune-title" class="fortune-title">雪夜头等好运签</h2>
+      <p id="fortune-text" class="fortune-text"></p>
+      <div id="fortune-lucky" class="fortune-lucky"></div>
+      <div class="actions-row">
+        <button id="fortune-redraw-btn" class="btn-gold">再抽一个盲盒</button>
+        <button class="btn-ghost" data-close="fortune-modal">收下好运</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4) Customizer & Direct Share Link Sheet -->
+  <div id="edit-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="edit-modal-title">🎨 定制你的专属星光圣诞</h2>
+        <button class="close-btn" data-close="edit-modal">关闭</button>
+      </div>
+      <div class="field-grid">
+        <label class="field">收信人
+          <input id="in-recipient" maxlength="20" placeholder="例如：小明">
+        </label>
+        <label class="field">落款
+          <input id="in-sender" maxlength="20" placeholder="星光邮差">
+        </label>
+      </div>
+      <label class="field">主标题
+        <input id="in-title" maxlength="24" placeholder="星光圣诞 · 冬日来信">
+      </label>
+      <label class="field">圣诞祝福正文
+        <textarea id="in-message" rows="3" maxlength="220" placeholder="写下想对 TA 说的话…"></textarea>
+      </label>
+      <div class="field">极光氛围主题</div>
+      <div id="theme-pills" class="pill-grid" role="group" aria-label="选择主题"></div>
+      <div class="actions-row">
+        <button id="save-edit-btn" class="btn-gold">保存生效</button>
+        <button id="copy-link-btn" class="btn-ghost">复制微信直开链接</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5) HD Postcard Poster Modal -->
+  <div id="poster-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="poster-modal-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="poster-modal-title">📸 专属圣诞留念明信片</h2>
+        <button class="close-btn" data-close="poster-modal">关闭</button>
+      </div>
+      <img id="poster-img" class="poster-preview-img" alt="专属星光圣诞明信片预览">
+      <p class="poster-tip">手机微信长按上方图片即可保存发朋友圈 · 扫码直接拆你的专属来信</p>
+      <div class="actions-row">
+        <button id="download-poster-btn" class="btn-gold">下载高清 PNG</button>
+        <button id="poster-copy-btn" class="btn-ghost">复制扫码链接</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/themes.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/qr.js"></script>
+  <script defer src="js/tree-engine.js"></script>
+  <script defer src="js/card.js"></script>
+  <script defer src="js/poster.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
