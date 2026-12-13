@@ -134,6 +134,11 @@ html, body {
   transform: translateY(10px);
   transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
+@media (max-width: 640px) {
+  .topbar { justify-content: center; gap: 6px; }
+  .hero { top: calc(94px + env(safe-area-inset-top, 0px)); }
+  .stage-caption { top: calc(98px + env(safe-area-inset-top, 0px)); }
+}
 .hero.visible { opacity: 1; transform: translateY(0); }
 .hero h1 {
   margin: 0;
