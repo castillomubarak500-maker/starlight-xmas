@@ -1,9 +1,5 @@
-(() => {
-  'use strict';
-  const S = (window.Starlight = window.Starlight || {});
-
-  // Compact 100% original pure-JS QR Code generator (ISO/IEC 18004, Byte mode, ECC Level L, Versions 1-18)
-  // Supports up to ~718 UTF-8 bytes so customized #s=... share URLs always produce crisp scannable posters.
+// Compact 100% original pure-JS QR Code generator (ISO/IEC 18004, Byte mode, ECC Level L, Versions 1-18)
+// Supports up to ~718 UTF-8 bytes so customized share URLs always produce crisp scannable posters.
   const EXP = new Uint8Array(512);
   const LOG = new Uint8Array(256);
   {
@@ -324,7 +320,7 @@
     return { size, version: ver, mask: bestMask, grid: bestGrid };
   }
 
-  S.drawQR = function drawQR(ctx, text, x, y, pixelSize, fg = '#15192a', bg = '#ffffff') {
+  export function drawQR(ctx, text, x, y, pixelSize, fg = '#15192a', bg = '#ffffff') {
     const qr = encodeQR(text);
     const quiet = 2;
     const total = qr.size + quiet * 2;
@@ -343,7 +339,6 @@
     }
     ctx.restore();
     return qr;
-  };
+  }
 
-  S.encodeQR = encodeQR;
-})();
+  export { encodeQR };

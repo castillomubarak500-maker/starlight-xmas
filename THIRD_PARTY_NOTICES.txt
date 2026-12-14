@@ -1,10 +1,26 @@
-Third-Party Asset Notice
+THIRD-PARTY NOTICES — Starlight Letter (星光来信)
 
-1. Core Starlight Xmas web application (`index.html`, `css/style.css`, `js/*`, `sw.js`):
-   Original code under MIT License — Copyright (c) 2026 castillomubarak500-maker.
-   Includes 3 public-domain Christmas melodies and an ISO/IEC 18004 QR encoder.
+This repository's core WebGL2 HDR Bloom particle tree engine (js/gl-tree.js),
+3D layered paper-cut shadowbox card & wax-seal envelope engine (js/gl-card.js),
+UI (index.html, css/style.css, js/app.js), audio synth (js/audio.js),
+ISO 18004 QR encoder (js/qr.js), HD postcard poster composer (js/poster.js),
+and 4 winter diorama cover illustrations (assets/covers/*.webp) are original works.
 
-2. Optional Naiwa interactive page (`naiwa.html` and `assets/naiwa/*`):
-   The 3D Naiwa character sprite frames and original laugh audio in `assets/naiwa/`
-   reference 《奶蛙桌宠 v2.5.1》 by LINSHIRUN (抖音 89706368239).
-   Retained strictly for personal non-commercial entertainment only. Do not use commercially.
+The following third-party open-source or attributed components are bundled cleanly
+with their original licenses preserved:
+
+1. Three.js (vendor/three.core.min.js, vendor/three.module.min.js)
+   https://github.com/mrdoob/three.js
+   License: MIT License (see vendor/LICENSE)
+   Copyright © 2010-2024 three.js authors
+
+2. Pinyon Script Font (assets/fonts/PinyonScript-Regular.ttf)
+   https://github.com/google/fonts/tree/main/ofl/pinyonscript
+   License: SIL Open Font License 1.1 (see assets/fonts/PinyonScript-OFL.txt)
+   Copyright 2024 The Pinyon Project Authors
+
+3. Naiwa Easter-Egg Page (naiwa.html & assets/naiwa/*)
+   Uses animated character sprites and laugh audio sourced from「奶蛙桌宠 v2.5.1」
+   (Author: LINSHIRUN / Douyin: 89706368239).
+   These character assets are NOT covered by the repository's MIT License and are
+   included strictly for personal, non-commercial fan sharing with attribution.
