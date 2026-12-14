@@ -217,13 +217,19 @@ export class StarlightCardEngine {
     this.letterTex.colorSpace = THREE.SRGBColorSpace;
     this.letterTex.anisotropy = 4;
 
+    // Gold-gilt luxury page edges (like bespoke Smythson / Cartier holiday stationery)
+    const giltEdge = new THREE.MeshStandardMaterial({
+      color: 0xd9ba78,
+      metalness: 0.78,
+      roughness: 0.28
+    });
     this.basePage = new THREE.Mesh(
-      new THREE.BoxGeometry(W, H, 0.045),
+      new THREE.BoxGeometry(W, H, 0.052),
       [
-        new THREE.MeshStandardMaterial({ color: 0xe6decb, roughness: 0.85 }),
-        new THREE.MeshStandardMaterial({ color: 0xe6decb, roughness: 0.85 }),
-        new THREE.MeshStandardMaterial({ color: 0xe6decb, roughness: 0.85 }),
-        new THREE.MeshStandardMaterial({ color: 0xe6decb, roughness: 0.85 }),
+        giltEdge,
+        giltEdge,
+        giltEdge,
+        giltEdge,
         new THREE.MeshStandardMaterial({
           map: this.letterTex,
           bumpMap: this.paperBump,
@@ -232,14 +238,14 @@ export class StarlightCardEngine {
           metalness: 0.02
         }),
         new THREE.MeshStandardMaterial({
-          color: 0x182438,
+          color: 0x141f32,
           bumpMap: this.paperBump,
           bumpScale: 0.01,
           roughness: 0.78
         })
       ]
     );
-    this.basePage.position.set(0, 0, -0.028);
+    this.basePage.position.set(0, 0, -0.030);
     this.cardRoot.add(this.basePage);
 
     // Left spine hinge pivot for the 3D Shadowbox Front Cover
@@ -254,12 +260,30 @@ export class StarlightCardEngine {
     // Recessed diorama artwork plane inside shadowbox
     this.artMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      roughness: 0.52,
+      roughness: 0.48,
       metalness: 0.06
     });
-    this.artPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.58, 3.35), this.artMat);
-    this.artPlane.position.set(0, 0.22, 0.014);
+    this.artPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.62, 3.38), this.artMat);
+    this.artPlane.position.set(0, 0.22, 0.010);
     this.coverContent.add(this.artPlane);
+
+    // Mid-depth recessed ambient-occlusion shadow veil (creates realistic 3D shadowbox cavity depth!)
+    const aoCanvas = document.createElement('canvas');
+    aoCanvas.width = 256; aoCanvas.height = 340;
+    const aoCtx = aoCanvas.getContext('2d');
+    const aoGrad = aoCtx.createRadialGradient(128, 170, 58, 128, 170, 178);
+    aoGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    aoGrad.addColorStop(0.72, 'rgba(4,8,18,0.16)');
+    aoGrad.addColorStop(1, 'rgba(2,5,12,0.68)');
+    aoCtx.fillStyle = aoGrad;
+    aoCtx.fillRect(0, 0, 256, 340);
+    const aoTex = new THREE.CanvasTexture(aoCanvas);
+    this.shadowVeil = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.44, 3.08),
+      new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false })
+    );
+    this.shadowVeil.position.set(0, 0.24, 0.036);
+    this.coverContent.add(this.shadowVeil);
 
     // Subtle interior gold-paper shadowbox side recess liner
     this.recessBack = new THREE.Mesh(
@@ -334,6 +358,21 @@ export class StarlightCardEngine {
     this.buildAmbientDust();
   }
 
+  createSoftSnowDisc() {
+    if (this._snowDiscTex) return this._snowDiscTex;
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.45, 'rgba(255,255,255,0.72)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 64);
+    this._snowDiscTex = new THREE.CanvasTexture(c);
+    return this._snowDiscTex;
+  }
+
   buildWindowSnow() {
     const count = 160;
     const pos = new Float32Array(count * 3);
@@ -349,9 +388,10 @@ export class StarlightCardEngine {
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     this.winSnowMat = new THREE.PointsMaterial({
       color: 0xf4f9ff,
-      size: 0.045,
+      map: this.createSoftSnowDisc(),
+      size: 0.068,
       transparent: true,
-      opacity: 0.82,
+      opacity: 0.86,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
@@ -377,9 +417,10 @@ export class StarlightCardEngine {
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     this.dustMat = new THREE.PointsMaterial({
       color: 0xffe8ba,
-      size: 0.055,
+      map: this.createSoftSnowDisc(),
+      size: 0.088,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.58,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
@@ -683,8 +724,8 @@ export class StarlightCardEngine {
     this.camera.aspect = w / h;
     // Frame cleanly on both vertical phones and widescreen desktops
     const isNarrow = w / h < 0.78;
-    const openDist = isNarrow ? 11.4 : 8.6;
-    const closedDist = isNarrow ? 9.6 : 7.5;
+    const openDist = isNarrow ? 11.4 : 9.2;
+    const closedDist = isNarrow ? 9.6 : 8.2;
     this.camera.position.z = this.isOpen ? openDist : closedDist;
     this.camera.updateProjectionMatrix();
   }
@@ -713,7 +754,7 @@ export class StarlightCardEngine {
     // Smooth camera pull-back when opening spread
     const aspect = (this.canvas.clientWidth || 1) / Math.max(1, this.canvas.clientHeight || 1);
     const isNarrow = aspect < 0.78;
-    const desiredZ = isNarrow ? (9.5 + openFrac * 2.6) : (7.4 + openFrac * 1.45);
+    const desiredZ = isNarrow ? (9.5 + openFrac * 2.6) : (8.1 + openFrac * 1.45);
     this.camera.position.z += (desiredZ - this.camera.position.z) * 0.07;
 
     // Smooth 3D card tilt + subtle floating motion (lifted slightly so bottom action pills never obscure cover copy)
@@ -721,7 +762,7 @@ export class StarlightCardEngine {
     this.tiltY += (this.targetTiltY - this.tiltY) * 0.08;
     this.cardRoot.rotation.x = this.tiltX;
     this.cardRoot.rotation.y = this.tiltY + Math.sin(t * 0.65) * 0.025;
-    this.cardRoot.position.y = 0.28 + Math.sin(t * 1.15) * 0.045;
+    this.cardRoot.position.y = 0.34 + Math.sin(t * 1.15) * 0.045;
 
     // Diorama recessed artwork subtle parallax inside the 3D window!
     this.artPlane.position.x = -this.tiltY * 0.14;

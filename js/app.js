@@ -5,8 +5,8 @@ import { StarlightCardEngine, StarlightEnvelopeStage } from './gl-card.js';
 import { musicBox } from './audio.js';
 import { renderPostcardPoster } from './poster.js';
 
-const STORAGE_KEY = 'starlight_letter_v4';
-const CDN_TAG = 'cdn-20261214v2';
+const STORAGE_KEY = 'starlight_letter_v6';
+const CDN_TAG = 'cdn-20261214v3';
 const IS_LOCAL = /^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/.test(location.hostname) || location.protocol === 'file:';
 const CDN_PREFIXES = IS_LOCAL
   ? ['./']
@@ -180,6 +180,9 @@ function init() {
     },
     onBuildComplete: () => {
       $('tree-overlay').classList.add('visible');
+      const sub = $('whisper-sub');
+      sub.classList.remove('faded');
+      setTimeout(() => sub.classList.add('faded'), 6500);
     }
   });
   treeEngine.setWishes(state.wishes);
@@ -245,6 +248,7 @@ function init() {
   // Blind-box fortune draw
   function drawBlindBox() {
     musicBox.playGiftPop();
+    if (currentScene === 'tree') treeEngine.launchCelebrationBurst();
     const f = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
     $('fortune-rarity').textContent = `${f.rarity} · ${f.tag}`;
     $('fortune-title').textContent = f.title;
