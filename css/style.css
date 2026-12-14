@@ -95,7 +95,15 @@ html, body {
   line-height: 1.1;
   cursor: pointer;
   white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
   transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.chip-gold {
+  border-color: rgba(255, 226, 138, 0.52);
+  background: rgba(255, 214, 96, 0.18);
+  color: #ffeaa8;
 }
 .chip:active { transform: scale(0.95); }
 .chip[aria-pressed="true"] {

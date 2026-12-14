@@ -2,7 +2,9 @@
 
 100% 纯原创、零第三方依赖的冬日极光粒子圣诞树与互动圣诞贺卡网页应用（纯原生 HTML5 / CSS3 / Canvas 2D / Web Audio API）。无需构建工具，整站体积不到 **50 KB**，开箱即用，手机微信与桌面浏览器均丝滑秒开。
 
-🌐 **在线体验**：https://castillomubarak500-maker.github.io/starlight-xmas/
+🌐 **在线体验**：
+- **星光圣诞主站**：https://castillomubarak500-maker.github.io/starlight-xmas/
+- **奶蛙圣诞树彩蛋页**：https://castillomubarak500-maker.github.io/starlight-xmas/naiwa.html
 
 ---
 
@@ -56,4 +58,5 @@ python -m http.server 8080
 
 ## 许可协议
 
-本项目 100% 自主原创编写，采用 [MIT License](./LICENSE) 开源。
+- 核心应用（`index.html`、`css/`、`js/`、`sw.js`）为独立原创编写，采用 [MIT License](./LICENSE) 开源。
+- 附加彩蛋页 `naiwa.html` 与 `assets/naiwa/` 中的奶蛙动作帧与笑声素材参考自《奶蛙桌宠 v2.5.1》（原作者 LINSHIRUN / 抖音 89706368239），仅供个人娱乐交流，请勿商用（详见 [THIRD_PARTY_NOTICES.txt](./THIRD_PARTY_NOTICES.txt)）。

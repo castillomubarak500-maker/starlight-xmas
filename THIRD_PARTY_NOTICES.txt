@@ -1,0 +1,10 @@
+Third-Party Asset Notice
+
+1. Core Starlight Xmas web application (`index.html`, `css/style.css`, `js/*`, `sw.js`):
+   Original code under MIT License — Copyright (c) 2026 castillomubarak500-maker.
+   Includes 3 public-domain Christmas melodies and an ISO/IEC 18004 QR encoder.
+
+2. Optional Naiwa interactive page (`naiwa.html` and `assets/naiwa/*`):
+   The 3D Naiwa character sprite frames and original laugh audio in `assets/naiwa/`
+   reference 《奶蛙桌宠 v2.5.1》 by LINSHIRUN (抖音 89706368239).
+   Retained strictly for personal non-commercial entertainment only. Do not use commercially.

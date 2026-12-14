@@ -1,4 +1,5 @@
-const CACHE = 'starlight-xmas-v2';
+const CACHE = 'starlight-xmas-v3';
+const IMMUTABLE_RE = /@cdn-20261214\/|\/assets\/naiwa\//;
 const CORE = [
   './',
   './index.html',
@@ -28,9 +29,24 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || req.headers.has('range')) return;
   const u = new URL(req.url);
-  if (u.origin !== location.origin) return;
+  if (/\.mp3(\?|$)/i.test(u.pathname)) return;
+  const isImmutable = IMMUTABLE_RE.test(u.href);
+  if (u.origin !== location.origin && !isImmutable) return;
+
+  if (isImmutable) {
+    e.respondWith(
+      caches.open(CACHE).then(cache =>
+        cache.match(req).then(hit => hit || fetch(req).then(res => {
+          if (res && (res.status === 200 || res.type === 'opaque')) cache.put(req, res.clone()).catch(() => {});
+          return res;
+        }))
+      ).catch(() => fetch(req))
+    );
+    return;
+  }
+
   const key = req.mode === 'navigate' ? (u.origin + u.pathname) : req;
   e.respondWith(
     caches.open(CACHE).then(cache =>
