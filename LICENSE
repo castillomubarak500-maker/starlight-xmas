@@ -1,6 +1,28 @@
-MIT License
+Dear You · 冬日来信 — Component licenses
 
-Copyright (c) 2026 castillomubarak500-maker
+This is a mixed-license repository. No single permissive license is granted
+over the complete application, bundled artwork, or all incorporated code.
+
+Third-party components retain their original copyrights and terms. See
+THIRD_PARTY_NOTICES.txt and the license files under third_party/.
+
+In particular, the Christmas Cards code and artwork are covered by the
+PolyForm Noncommercial License 1.0.0, including the required notice:
+  christmas-cards © 2026 dongliang
+
+The preserved Pink-Gold-Christmas-Tree snapshot and the supplied reference
+tree file did not include an independent license for the complete work.
+Their existing notices are retained; this repository does not grant any
+additional rights to those upstream portions.
+
+Original contributions made specifically for Dear You by SteinaGate are
+licensed under the MIT License below. This grant covers only those original
+contributions, not underlying or incorporated third-party portions, derived
+artwork, fonts, or compiled bundles as a whole.
+
+MIT License (original contributions only)
+
+Copyright (c) 2026 SteinaGate
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,10 +41,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-Note: The MIT License above applies to all original code, GLSL shaders, 3D card/envelope
-engines, UI, poster/QR modules, and newly created winter diorama cover artwork in this
-repository. Third-party components (MIT Three.js, SIL OFL 1.1 Pinyon Script font, and the
-separate non-commercial Naiwa easter-egg page assets/naiwa/) retain their own terms as
-documented in THIRD_PARTY_NOTICES.txt.

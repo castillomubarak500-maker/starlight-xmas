@@ -1,69 +1,49 @@
-const CACHE_NAME = 'starlight-xmas-v6';
-const CORE_FILES = [
-  './',
-  './index.html',
-  './css/style.css?v=6',
-  './js/app.js?v=6',
-  './js/gl-tree.js',
-  './js/gl-card.js',
-  './js/themes.js',
-  './js/audio.js',
-  './js/qr.js',
-  './js/poster.js',
-  './vendor/three.core.min.js',
-  './vendor/three.module.min.js'
-];
+const CACHE = 'starlight-xmas-v20261214v4';
+const IMMUTABLE_RE = /@cdn-20261214(v\d+)?\/|\/assets\/(js|fonts|art|naiwa)\//;
 
-self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(c => c.addAll(CORE_FILES).catch(() => {})).then(() => self.skipWaiting())
-  );
-});
-
-self.addEventListener('activate', event => {
-  event.waitUntil(
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => {
+  e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('fetch', event => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  // Skip Range requests and .mp3 audio to prevent iOS/WeChat 206 playback issues
-  if (req.headers.has('range') || url.pathname.endsWith('.mp3')) return;
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET' || req.headers.has('range')) return;
+  const u = new URL(req.url);
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return;
+  if (/\.mp3(\?|$)/i.test(u.pathname)) return;
 
-  const isImmutableAsset =
-    url.pathname.includes('/vendor/') ||
-    url.pathname.includes('/assets/') ||
-    url.hostname.includes('jsdmirror.com') ||
-    url.hostname.includes('jsdelivr.net');
+  const isNav = req.mode === 'navigate' || (u.origin === location.origin && (/\.html$/i.test(u.pathname) || u.pathname.endsWith('/')));
+  const isImmutable = IMMUTABLE_RE.test(u.href);
+  if (!isNav && !isImmutable) return;
 
-  if (isImmutableAsset) {
-    event.respondWith(
-      caches.open(CACHE_NAME).then(async cache => {
-        const hit = await cache.match(req);
-        if (hit) return hit;
-        const res = await fetch(req);
-        if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
-        return res;
-      })
+  const cacheKey = isNav ? (u.origin + u.pathname) : req;
+  if (isImmutable) {
+    e.respondWith(
+      caches.open(CACHE).then(cache =>
+        cache.match(cacheKey).then(hit => hit || fetch(req).then(res => {
+          if (res && (res.status === 200 || res.type === 'opaque')) cache.put(cacheKey, res.clone()).catch(() => {});
+          return res;
+        }))
+      ).catch(() => fetch(req))
     );
     return;
   }
 
-  if (url.origin === location.origin) {
-    event.respondWith(
-      caches.open(CACHE_NAME).then(async cache => {
-        const hit = await cache.match(req);
+  // Same-origin HTML: Stale-While-Revalidate (0ms repeat opens, auto-updates in background)
+  e.respondWith(
+    caches.open(CACHE).then(cache =>
+      cache.match(cacheKey).then(hit => {
         const net = fetch(req).then(res => {
-          if (res && res.ok) cache.put(req, res.clone());
+          if (res && res.status === 200) cache.put(cacheKey, res.clone()).catch(() => {});
           return res;
         }).catch(() => hit);
         return hit || net;
       })
-    );
-  }
+    ).catch(() => fetch(req))
+  );
 });
